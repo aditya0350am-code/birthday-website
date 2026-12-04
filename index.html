@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Preeti — A Cinematic Surprise</title>
+  <meta name="description" content="An interactive, cinematic birthday experience dedicated to Preeti." />
+
+  <!-- Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="intro-locked">
+  <!-- Ambient Background Layers -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    <div class="gradient-orb orb-3"></div>
+    <div class="bokeh-layer" id="bokeh-layer"></div>
+  </div>
+
+  <!-- Global Particle & Fireworks Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Rose Petals Container -->
+  <div id="petals-layer" aria-hidden="true"></div>
+
+  <!-- Desktop Cursor Glow -->
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       1. CINEMATIC INTRODUCTION OVERLAY
+       ========================================================= -->
+  <section id="intro-overlay" class="intro-overlay" aria-label="Cinematic Birthday Introduction">
+    <canvas id="intro-canvas" aria-hidden="true"></canvas>
+    <div class="intro-petals" id="intro-petals" aria-hidden="true"></div>
+
+    <button id="skip-intro-btn" class="skip-intro-btn" type="button" aria-label="Skip introduction">
+      Skip Intro
+    </button>
+
+    <div class="intro-stage">
+      <!-- Glowing Heart Outline SVG -->
+      <div class="intro-heart-wrap" aria-hidden="true">
+        <svg class="intro-heart-svg" viewBox="0 0 120 110" fill="none">
+          <defs>
+            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f3c6cf" />
+              <stop offset="50%" stop-color="#e5b87b" />
+              <stop offset="100%" stop-color="#d87a90" />
+            </linearGradient>
+            <filter id="heartGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path
+            id="intro-heart-path"
+            d="M60 98 C60 98 12 68 12 35 C12 18 25 8 39 8 C49 8 56 14 60 22 C64 14 71 8 81 8 C95 8 108 18 108 35 C108 68 60 98 60 98 Z"
+            stroke="url(#heartGrad)"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            filter="url(#heartGlow)"
+          />
+        </svg>
+      </div>
+
+      <!-- Sequenced Typography -->
+      <div class="intro-text-sequence">
+        <p id="intro-line-1" class="intro-line" aria-live="polite"></p>
+        <p id="intro-line-2" class="intro-line intro-line-sub" aria-live="polite"></p>
+        <h1 id="intro-title" class="intro-title" aria-live="polite">
+          Happy Birthday, <span>Preeti</span>
+        </h1>
+      </div>
+
+      <button id="enter-btn" class="enter-btn" type="button">
+        <span class="enter-btn-glow" aria-hidden="true"></span>
+        <span class="enter-btn-text">Enter Your Surprise</span>
+        <svg class="enter-btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PERSISTENT NAVIGATION & MUSIC CONTROL
+       ========================================================= -->
+  <header class="site-header" id="site-header">
+    <nav class="nav-pill" aria-label="Section navigation">
+      <a href="#hero" class="nav-dot active" data-section="hero" aria-label="Opening Portrait"></a>
+      <a href="#memories" class="nav-dot" data-section="memories" aria-label="Memories Gallery"></a>
+      <a href="#letter" class="nav-dot" data-section="letter" aria-label="Personal Letter"></a>
+      <a href="#gift" class="nav-dot" data-section="gift" aria-label="Surprise Gift"></a>
+      <a href="#cake" class="nav-dot" data-section="cake" aria-label="Birthday Cake"></a>
+      <a href="#finale" class="nav-dot" data-section="finale" aria-label="Grand Finale"></a>
+    </nav>
+  </header>
+
+  <aside class="music-dock" id="music-dock" aria-label="Background music controls">
+    <button id="music-toggle" class="music-toggle" type="button" aria-label="Play background music" aria-pressed="false">
+      <span class="music-icon play-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+      </span>
+      <span class="music-icon pause-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </span>
+    </button>
+
+    <div class="music-meta">
+      <span class="music-label" id="music-status-label">Birthday Melody</span>
+      <div class="music-visualizer" id="music-visualizer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <audio id="bg-audio" preload="auto" loop>
+      <source src="assets/birthday-music.mp3" type="audio/mpeg" />
+    </audio>
+  </aside>
+
+  <!-- =========================================================
+       MAIN CINEMATIC EXPERIENCE
+       ========================================================= -->
+  <main id="main-content" class="main-content">
+
+    <!-- SECTION 2: HERO CINEMATIC PORTRAIT REVEAL -->
+    <section id="hero" class="section hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy" data-animate="hero-copy">
+          <span class="eyebrow">A Celebration of You</span>
+          <h2 class="hero-heading">
+            To the girl who turns ordinary days into
+            <em>golden memories</em>.
+          </h2>
+          <p class="hero-subtitle">
+            Today is all about celebrating your warmth, your laughter, and the quiet magic you bring into every room.
+          </p>
+          <div class="hero-actions">
+            <a href="#memories" class="btn-primary">Begin the Story</a>
+            <a href="#letter" class="btn-ghost">Read Your Letter</a>
+          </div>
+        </div>
+
+        <div class="hero-portrait-wrap" data-animate="hero-portrait">
+          <div class="portrait-aura" aria-hidden="true"></div>
+          <figure class="hero-portrait-frame" data-parallax="0.08">
+            <img
+              src="assets/preeti-3.jpeg"
+              alt="Preeti smiling softly at a cafe table"
+              class="hero-portrait-img"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption class="hero-portrait-caption">
+              <span>Preeti</span>
+              <span class="caption-dot" aria-hidden="true"></span>
+              <span>Forever radiant</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true">
+        <span>Scroll gently</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LITTLE MOMENTS, BEAUTIFUL MEMORIES -->
+    <section id="memories" class="section memories-section">
+      <div class="container">
+        <header class="section-header" data-reveal>
+          <span class="eyebrow">Captured in Time</span>
+          <h2 class="section-title">Little Moments, Beautiful Memories</h2>
+          <p class="section-lead">
+            Every photograph holds a story, a laugh, and a piece of the friendship I treasure most.
+          </p>
+        </header>
+
+        <div class="gallery-grid" id="gallery-grid">
+          <!-- Photo 1 -->
+          <article class="memory-card polaroid-card" data-reveal data-index="0" tabindex="0" role="button" aria-label="View memory 1: Radiant Smile">
+            <div class="memory-glow-border" aria-hidden="true"></div>
+            <div class="memory-media-wrap">
+              <img
+                src="assets/preeti-1.jpeg"
+                alt="Preeti portrait collage in a red polka-dot top with pearl necklaces"
+                class="memory-img"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="memory-overlay">
+                <span class="memory-zoom-pill">View Portrait</span>
+              </div>
+            </div>
+            <div class="memory-caption">
+              <h3>Unfiltered Joy</h3>
+              <p>A timeless glow that brightens every frame.</p>
+            </div>
+          </article>
+
+          <!-- Photo 2 -->
+          <article class="memory-card polaroid-card memory-card-elevated" data-reveal data-index="1" tabindex="0" role="button" aria-label="View memory 2: Wandering Wonder">
+            <div class="memory-glow-border" aria-hidden="true"></div>
+            <div class="memory-media-wrap">
+              <img
+                src="assets/preeti-2.jpeg"
+                alt="Preeti admiring artwork on a wooden shelf in a cozy space"
+                class="memory-img"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="memory-overlay">
+                <span class="memory-zoom-pill">View Moment</span>
+              </div>
+            </div>
+            <div class="memory-caption">
+              <h3>Quiet Wonder</h3>
+              <p>Finding beauty in the smallest corners of the day.</p>
+            </div>
+          </article>
+
+          <!-- Photo 3 -->
+          <article class="memory-card polaroid-card" data-reveal data-index="2" tabindex="0" role="button" aria-label="View memory 3: Warm Conversations">
+            <div class="memory-glow-border" aria-hidden="true"></div>
+            <div class="memory-media-wrap">
+              <img
+                src="assets/preeti-3.jpeg"
+                alt="Preeti at a wooden cafe table looking down with a gentle smile"
+                class="memory-img"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="memory-overlay">
+                <span class="memory-zoom-pill">View Memory</span>
+              </div>
+            </div>
+            <div class="memory-caption">
+              <h3>Golden Hours</h3>
+              <p>Conversations that make hours feel like minutes.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PERSONAL BIRTHDAY LETTER -->
+    <section id="letter" class="section letter-section">
+      <div class="container container-narrow">
+        <header class="section-header" data-reveal>
+          <span class="eyebrow">Written From the Soul</span>
+          <h2 class="section-title">A Little Letter From My Heart</h2>
+        </header>
+
+        <article class="letter-paper" data-reveal>
+          <div class="letter-seal" aria-hidden="true">P</div>
+          <div class="letter-body" id="letter-body">
+            <p class="letter-line letter-salutation">Dear Preeti,</p>
+            <p class="letter-line">Happy Birthday to one of the most special people in my life.</p>
+            <p class="letter-line">I hope you never forget how much happiness you bring into the lives of the people around you.</p>
+            <p class="letter-line">Thank you for every laugh, every conversation, every little moment and every memory that makes our friendship so special.</p>
+            <p class="letter-line">I hope life gives you endless reasons to smile, beautiful opportunities, dreams that come true and happiness that never fades.</p>
+            <p class="letter-line">No matter how busy life gets or how much things change, I hope we always keep making memories together.</p>
+            <p class="letter-line">You deserve all the happiness in the world.</p>
+            <p class="letter-line letter-closing">Happy Birthday, Preeti.</p>
+            <p class="letter-line letter-signature">With lots of love, always.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE 3D SURPRISE GIFT -->
+    <section id="gift" class="section gift-section">
+      <div class="container container-narrow">
+        <header class="section-header" data-reveal>
+          <span class="eyebrow">A Little Something Extra</span>
+          <h2 class="section-title">Your Birthday Surprise</h2>
+          <p class="section-lead" id="gift-instruction">
+            Tap the gift box to untie the ribbon and reveal what's inside.
+          </p>
+        </header>
+
+        <div class="gift-stage" data-reveal>
+          <button
+            id="gift-box"
+            class="gift-box"
+            type="button"
+            aria-expanded="false"
+            aria-controls="gift-message-card"
+            aria-label="Open your birthday surprise gift box"
+          >
+            <div class="gift-shadow" aria-hidden="true"></div>
+            <div class="gift-glow-core" aria-hidden="true"></div>
+
+            <!-- 3D Box Lid -->
+            <div class="gift-lid" aria-hidden="true">
+              <div class="lid-top"></div>
+              <div class="lid-front"></div>
+              <div class="lid-side lid-left"></div>
+              <div class="lid-side lid-right"></div>
+              <div class="gift-bow">
+                <span class="bow-loop bow-left"></span>
+                <span class="bow-loop bow-right"></span>
+                <span class="bow-knot"></span>
+              </div>
+            </div>
+
+            <!-- 3D Box Base -->
+            <div class="gift-base" aria-hidden="true">
+              <div class="base-face base-front">
+                <div class="ribbon-vertical"></div>
+                <div class="ribbon-horizontal"></div>
+              </div>
+              <div class="base-face base-back"></div>
+              <div class="base-face base-left"></div>
+              <div class="base-face base-right"></div>
+            </div>
+          </button>
+
+          <!-- Hidden Emotional Message -->
+          <div id="gift-message-card" class="gift-message-card" aria-hidden="true">
+            <span class="gift-badge">One more thing...</span>
+            <p class="gift-quote">Thank you for being you.</p>
+            <p class="gift-text">
+              Never stop smiling, never stop dreaming, and never stop being the wonderful person you are.
+            </p>
+            <p class="gift-ending">You deserve the world. ❤️</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: INTERACTIVE BIRTHDAY CAKE EXPERIENCE -->
+    <section id="cake" class="section cake-section">
+      <div class="container container-narrow">
+        <header class="section-header" data-reveal>
+          <span class="eyebrow">Make a Wish</span>
+          <h2 class="section-title">Blow Out the Candles</h2>
+          <p class="section-lead" id="cake-status-text">
+            Close your eyes, make a wish, and tap each candle—or use your microphone to blow them out.
+          </p>
+        </header>
+
+        <div class="cake-stage" data-reveal>
+          <div class="cake-plate" aria-hidden="true"></div>
+
+          <div class="cake-3d" id="cake-3d">
+            <!-- Candles Row -->
+            <div class="candles-row" id="candles-row" role="group" aria-label="Birthday candles">
+              <button class="candle" type="button" data-candle="1" aria-label="Candle 1, lit. Click to blow out.">
+                <span class="flame"><span class="flame-inner"></span></span>
+                <span class="smoke"></span>
+                <span class="wick"></span>
+                <span class="candle-body"></span>
+              </button>
+              <button class="candle" type="button" data-candle="2" aria-label="Candle 2, lit. Click to blow out.">
+                <span class="flame"><span class="flame-inner"></span></span>
+                <span class="smoke"></span>
+                <span class="wick"></span>
+                <span class="candle-body"></span>
+              </button>
+              <button class="candle" type="button" data-candle="3" aria-label="Candle 3, lit. Click to blow out.">
+                <span class="flame"><span class="flame-inner"></span></span>
+                <span class="smoke"></span>
+                <span class="wick"></span>
+                <span class="candle-body"></span>
+              </button>
+              <button class="candle" type="button" data-candle="4" aria-label="Candle 4, lit. Click to blow out.">
+                <span class="flame"><span class="flame-inner"></span></span>
+                <span class="smoke"></span>
+                <span class="wick"></span>
+                <span class="candle-body"></span>
+              </button>
+              <button class="candle" type="button" data-candle="5" aria-label="Candle 5, lit. Click to blow out.">
+                <span class="flame"><span class="flame-inner"></span></span>
+                <span class="smoke"></span>
+                <span class="wick"></span>
+                <span class="candle-body"></span>
+              </button>
+            </div>
+
+            <!-- Top Tier -->
+            <div class="cake-tier tier-top">
+              <div class="icing-drip"></div>
+              <div class="gold-band"></div>
+            </div>
+
+            <!-- Bottom Tier -->
+            <div class="cake-tier tier-bottom">
+              <div class="icing-drip"></div>
+              <div class="gold-band"></div>
+            </div>
+          </div>
+
+          <div class="cake-controls">
+            <button id="blow-btn" class="btn-primary" type="button">
+              Blow out the candles
+            </button>
+            <button id="mic-btn" class="btn-ghost" type="button">
+              Use Microphone
+            </button>
+            <button id="relight-btn" class="btn-ghost hidden" type="button">
+              Relight Candles
+            </button>
+          </div>
+
+          <p class="cake-wish-banner" id="cake-wish-banner" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: GRAND FINALE CELEBRATION -->
+    <section id="finale" class="section finale-section">
+      <div class="container finale-content">
+        <div class="finale-portrait-frame" data-reveal>
+          <div class="finale-portrait-glow" aria-hidden="true"></div>
+          <img
+            src="assets/preeti-1.jpeg"
+            alt="Preeti radiant birthday portrait"
+            class="finale-portrait-img"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+
+        <div class="finale-text" data-reveal>
+          <span class="eyebrow">Forever Grateful for You</span>
+          <h2 class="finale-title">Happy Birthday, Preeti</h2>
+          <p class="finale-subtitle">
+            May this year be as beautiful as your heart.
+          </p>
+          <p class="finale-note">
+            Here is to more midnight talks, spontaneous laughs, unforgettable adventures, and a year overflowing with love and light.
+          </p>
+
+          <div class="finale-actions">
+            <button id="fireworks-btn" class="btn-primary" type="button">
+              Launch Fireworks
+            </button>
+            <a href="#hero" class="btn-ghost">Back to Top</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       LIGHTBOX MODAL
+       ========================================================= -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Photo gallery lightbox">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close photo viewer">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+
+    <button id="lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <div class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+      <div class="lightbox-caption">
+        <h3 id="lightbox-title"></h3>
+        <p id="lightbox-desc"></p>
+      </div>
+    </div>
+
+    <button id="lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <!-- GSAP & ScrollTrigger (gracefully enhanced) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
